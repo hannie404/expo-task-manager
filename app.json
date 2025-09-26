@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "taskManager",
-    "slug": "taskManager",
+    "name": "Taskify",
+    "slug": "taskify",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "taskmanager",
+    "scheme": "taskify",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

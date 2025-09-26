@@ -1,98 +1,169 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import { Card, FAB, ProgressBar, Text, TextInput } from 'react-native-paper';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { CreateTaskModal } from '../../components/CreateTaskModal';
+import { TaskSection } from '../../components/TaskSection';
+import { useTaskManager } from '../../hooks/useTaskManager';
+import { mainScreenStyles } from '../../styles/mainScreenStyles';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+/**
+ * Main Task Manager Screen Component
+ * Provides comprehensive task management functionality using modular architecture
+ */
+export default function TaskManagerScreen() {
+  const [showCreateTask, setShowCreateTask] = useState(false);
+  
+  const {
+    tasks,
+    searchQuery,
+    setSearchQuery,
+    addTask,
+    toggleTaskCompletion,
+    deleteTask,
+    filteredTasks,
+    completedTasks,
+    incompleteTasks,
+    dueTasks,
+    todaysTasks,
+    upcomingTasks,
+    progressPercentage,
+  } = useTaskManager();
+
+  /**
+   * Renders the progress tracking card
+   */
+  const renderProgressCard = () => (
+    <Card style={mainScreenStyles.progressCard}>
+      <Card.Content>
+        <Text variant="titleMedium" style={mainScreenStyles.progressTitle}>
+          Daily Task
+        </Text>
+        <Text variant="bodyMedium" style={mainScreenStyles.progressSubtitle}>
+          {completedTasks.length}/{tasks.length} Task Completed
+        </Text>
+        <Text variant="bodySmall" style={mainScreenStyles.progressDescription}>
+          {tasks.length === 0 ? 'Create your first task!' : 'You are almost done go ahead'}
+        </Text>
+        <ProgressBar
+          progress={tasks.length > 0 ? completedTasks.length / tasks.length : 0}
+          color="#4e9674ff"
+          style={mainScreenStyles.progressBar}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+        <Text style={mainScreenStyles.progressPercentage}>
+          {progressPercentage}%
+        </Text>
+      </Card.Content>
+    </Card>
+  );
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  /**
+   * Renders empty state message
+   */
+  const renderEmptyState = () => (
+    <View style={mainScreenStyles.emptyState}>
+      <Text variant="titleMedium" style={mainScreenStyles.emptyStateText}>
+        {searchQuery ? 'No tasks found' : 'No tasks yet'}
+      </Text>
+      <Text variant="bodyMedium" style={mainScreenStyles.emptyStateSubtext}>
+        {searchQuery ? 'Try searching with different keywords' : 'Create your first task to get started'}
+      </Text>
+    </View>
+  );
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView style={mainScreenStyles.container}>
+        {/* Header */}
+        <View style={mainScreenStyles.header}>
+          <View style={mainScreenStyles.headerTop}>
+            <View>
+              <Text variant="headlineMedium" style={mainScreenStyles.welcomeText}>
+                You have got {incompleteTasks.length} tasks
+              </Text>
+              <Text variant="headlineMedium" style={mainScreenStyles.welcomeSubtext}>
+                today to complete ⚡
+              </Text>
+            </View>
+          </View>
+
+          {/* Search Bar */}
+          <TextInput
+            mode="outlined"
+            placeholder="Search Task Here"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            left={<TextInput.Icon icon="magnify" />}
+            style={mainScreenStyles.searchInput}
+            textColor="#000000"
+            theme={{
+              colors: {
+                onSurfaceVariant: '#666666',
+                outline: '#cccccc',
+                primary: '#4e9674ff',
+              }
+            }}
+          />
+        </View>
+
+        <ScrollView style={mainScreenStyles.content} showsVerticalScrollIndicator={false}>
+          {/* Progress Section */}
+          <View style={mainScreenStyles.progressSection}>
+            <View style={mainScreenStyles.progressHeader}>
+              <Text variant="titleLarge" style={mainScreenStyles.sectionTitle}>
+                Progress
+              </Text>
+            </View>
+            {renderProgressCard()}
+          </View>
+
+          {/* Date-based Task Sections */}
+          <TaskSection
+            title="Overdue Tasks"
+            tasks={dueTasks}
+            iconName="alert-circle-outline"
+            color="#ff6b6b"
+            onTaskToggle={toggleTaskCompletion}
+            onTaskDelete={deleteTask}
+          />
+          
+          <TaskSection
+            title="Today's Tasks"
+            tasks={todaysTasks}
+            iconName="calendar-today"
+            color="#4e9674ff"
+            onTaskToggle={toggleTaskCompletion}
+            onTaskDelete={deleteTask}
+          />
+          
+          <TaskSection
+            title="Upcoming Tasks"
+            tasks={upcomingTasks}
+            iconName="calendar-clock"
+            color="#666666"
+            onTaskToggle={toggleTaskCompletion}
+            onTaskDelete={deleteTask}
+          />
+
+          {/* Empty State */}
+          {(tasks.length === 0 || (filteredTasks.length === 0 && searchQuery)) && renderEmptyState()}
+        </ScrollView>
+
+        {/* Create Task Modal */}
+        <CreateTaskModal
+          visible={showCreateTask}
+          onClose={() => setShowCreateTask(false)}
+          onSubmit={addTask}
+        />
+
+        {/* Floating Action Button */}
+        <FAB
+          icon="plus"
+          style={mainScreenStyles.fab}
+          onPress={() => setShowCreateTask(true)}
+        />
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
