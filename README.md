@@ -30,7 +30,7 @@ A clean, modern task management application built with React Native, Expo, and M
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/hannie404/expo-task-manager
    cd taskManager
    ```
 
